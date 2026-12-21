@@ -1,11 +1,860 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+import '../styles/global.css';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+/**
+ * 6-Day Creation: The 6,000-Year Prophecy
+ * Statically rendered Astro page with lightweight client-side interactivity.
+ */
+
+interface ScriptureNote {
+  category?: string;
+  ref: string;
+  theme: string;
+  summary: string;
+  connection: string;
+}
+
+interface Milestone {
+  id: string;
+  year: string;
+  label: string;
+  shortDesc: string;
+}
+
+interface TimelineDay {
+  id: string;
+  dayLabel: string;
+  title: string;
+  era: string;
+  duration: string;
+  svg: string;
+  literal: {
+    summary: string;
+    refs: string[];
+  };
+  reality: {
+    summary: string;
+    refs: string[];
+  };
+  milestones?: Milestone[];
+}
+
+const SCRIPTURE_NOTES: Record<string, ScriptureNote> = {
+  'isaiah-46-10': {
+    ref: 'Isaiah 46:10',
+    theme: 'Declaring the End from the Beginning',
+    summary: 'God reveals the future from the very beginning of creation, assuring that His redemptive purpose will stand and be fulfilled exactly as planned.',
+    connection: 'Establishes the foundational principle of this timeline: the 6 days of Genesis are a prophetic blueprint of 6,000 years of salvation history.'
+  },
+  'john-5-39': {
+    ref: 'John 5:39',
+    theme: 'Scriptures Testify of the Savior',
+    summary: 'The Scriptures are not merely historical records; they exist to bear witness to Christ and guide humanity to eternal life.',
+    connection: 'Reminds us to read Genesis from God’s spiritual perspective—looking for the Saviors revealed in the last days.'
+  },
+  'hebrews-4-1-11': {
+    ref: 'Hebrews 4:1–11',
+    theme: 'Entering God’s Eternal Rest',
+    summary: 'Just as God rested on the seventh day, a Sabbath-rest remains for God’s people who obey His word and enter His kingdom.',
+    connection: 'Connects the seventh day of creation directly to Heavenly Canaan—the eternal rest awaiting the faithful.'
+  },
+  'gen-1-1-5': {
+    ref: 'Genesis 1:1–5',
+    theme: 'Day 1: Light & Darkness',
+    summary: 'Darkness covered the primordial deep until God spoke light into existence and separated the light (day) from the darkness (night).',
+    connection: 'The literal creation of Day 1 sets up the spiritual contrast between those who receive God’s light and those who remain in darkness.'
+  },
+  'john-1-1-5': {
+    ref: 'John 1:1–5',
+    theme: 'The Light of Life',
+    summary: 'In the Word was life, and that life was the light of all mankind, shining into the darkness of the world.',
+    connection: 'Reveals that the prophetic light of Day 1 is the spiritual light of life and truth given by God.'
+  },
+  '2-cor-4-6': {
+    ref: '2 Corinthians 4:6',
+    theme: 'Knowledge of God’s Glory',
+    summary: 'The same God who commanded light to shine out of darkness shines into human hearts to give the light of the knowledge of God.',
+    connection: 'Directly links Genesis 1:3 to receiving the knowledge of God, first given to Adam and Eve.'
+  },
+  'john-3-19-21': {
+    ref: 'John 3:19–21',
+    theme: 'Separation by Light',
+    summary: 'Light came into the world, but many preferred darkness because of their deeds, creating a clear division between those who walk in truth and those who reject it.',
+    connection: 'Explains how receiving God’s light separated Adam and Eve’s faithful line from the rest of the world.'
+  },
+  'eph-5-6-14': {
+    ref: 'Ephesians 5:6–14',
+    theme: 'Children of Light',
+    summary: 'Believers are called out of darkness to live as children of light, separated from the fruitless deeds of the world.',
+    connection: 'Reinforces the prophetic boundary drawn on Day 1 between light and darkness.'
+  },
+  'gen-6-5-7': {
+    ref: 'Genesis 6:5–7',
+    theme: 'The Flood Judgment',
+    summary: 'After sixteen centuries, human wickedness grew so pervasive that God judged the world with the global flood.',
+    connection: 'Marks the tragic conclusion of the Day 1 era (Adam to Noah, 1,656 years) for those who rejected the light.'
+  },
+  'gen-1-6-8': {
+    ref: 'Genesis 1:6–8',
+    theme: 'Day 2: The Expanse',
+    summary: 'God created a vault or expanse to separate the waters below from the waters above.',
+    connection: 'Illustrates the physical cycle where sunlight lifts pure mist upward into clouds while dark waters remain below.'
+  },
+  'rev-17-15': {
+    ref: 'Revelation 17:15',
+    theme: 'Waters Represent Peoples',
+    summary: 'In biblical prophecy, waters symbolize multitudes, peoples, nations, and languages.',
+    connection: 'Decodes Day 2: those who receive God’s light are lifted up as God’s people, while those who reject it remain below.'
+  },
+  'gen-11-1-9': {
+    ref: 'Genesis 11:1–9',
+    theme: 'The Tower of Babel',
+    summary: 'Noah’s descendants united in defiance of God at Babel, leading God to confuse their language and scatter them across the earth.',
+    connection: 'Defines the historical turning point of the Day 2 era (Noah to Abraham, 352 years).'
+  },
+  'gen-1-9-13': {
+    ref: 'Genesis 1:9–13',
+    theme: 'Day 3: Seas, Land & Trees',
+    summary: 'God gathered the waters into seas, revealed dry ground, and caused vegetation and every kind of tree to grow.',
+    connection: 'Provides the literal imagery of distinct territories and rooted trees taking shape.'
+  },
+  'ezek-17-19-24': {
+    ref: 'Ezekiel 17:19–24',
+    theme: 'Trees as Kingdoms',
+    summary: 'Prophecy frequently uses trees and branches to symbolize nations, rulers, and kingdoms rising or falling under God’s sovereignty.',
+    connection: 'Shows that Day 3’s trees foretold tribes, nations, and kingdoms forming from Abraham to Moses (425 years).'
+  },
+  'luke-23-31': {
+    ref: 'Luke 23:31',
+    theme: 'Green Tree & Dry Tree',
+    summary: 'Jesus used the metaphor of green and dry trees to refer to people and their spiritual condition.',
+    connection: 'Confirms the biblical symbolism equating trees with peoples and nations.'
+  },
+  'gen-1-14-19': {
+    ref: 'Genesis 1:14–19',
+    theme: 'Day 4: Greater & Lesser Lights',
+    summary: 'God placed the sun, moon, and stars in the sky to mark sacred times, days, and years—the greater light for the day and the lesser light for the night.',
+    connection: 'Sets the stage for the 1,571-year era from Moses to Jesus, when God established His sacred calendar, feasts, and Sabbath.'
+  },
+  'rev-12-1': {
+    ref: 'Revelation 12:1',
+    theme: 'Clothed with the Sun',
+    summary: 'A symbolic woman appears clothed with the sun, with the moon under her feet—depicting the brilliance of the New Covenant surpassing the Old.',
+    connection: 'Identifies the Sun as Christ’s New Covenant (the true source of light) and the Moon as the Old Covenant.'
+  },
+  'gal-3-27': {
+    ref: 'Galatians 3:27',
+    theme: 'Clothed with Christ',
+    summary: 'Those baptized into Christ have clothed themselves with Christ, affirming that the sun-clothing in prophecy represents Christ Himself.',
+    connection: 'Links the Greater Light (Sun) directly to Christ and His New Covenant.'
+  },
+  'heb-8-5': {
+    ref: 'Hebrews 8:5',
+    theme: 'Copy and Shadow',
+    summary: 'The Old Covenant sanctuary and laws established through Moses served as a copy and shadow of the heavenly reality.',
+    connection: 'Just as the moon produces no light of its own and only reflects the sun, Moses’s Old Covenant reflected Christ’s coming New Covenant.'
+  },
+  'heb-10-1': {
+    ref: 'Hebrews 10:1',
+    theme: 'Shadow of Good Things to Come',
+    summary: 'The Law of Moses was only a shadow of the good things to come, not the realities themselves.',
+    connection: 'Completes the Day 4 Sun-and-Moon parallel: from dim reflected shadow (Old Covenant) to brilliant source (New Covenant).'
+  },
+  'gen-1-20-23': {
+    ref: 'Genesis 1:20–23',
+    theme: 'Day 5: Sea Creatures & Birds',
+    summary: 'God filled the waters with living sea creatures and the open sky with birds.',
+    connection: 'Provides the two prophetic symbols—a beast rising from the sea and birds of the air—that define the era from Jesus to A.D. 1798.'
+  },
+  'dan-7-3-25': {
+    ref: 'Daniel 7:3, 25',
+    theme: 'The Sea Beast & Altered Laws',
+    summary: 'A prophetic beast rises from the sea, speaks against the Most High, oppresses the saints, and intends to change set times and laws for a prophetic period of 1,260 years.',
+    connection: 'Identifies the Roman Catholic Church (the Antichrist) altering God’s laws during the Dark Ages.'
+  },
+  'rev-13-1-7': {
+    ref: 'Revelation 13:1, 5–7',
+    theme: 'Authority of the Sea Beast',
+    summary: 'A beast emerges from the sea and exercises authority for forty-two prophetic months (1,260 years), waging war against the saints.',
+    connection: 'Confirms the 1,260-year Dark Ages reign leading up to A.D. 1798.'
+  },
+  'luke-8-11-12': {
+    ref: 'Luke 8:11–12',
+    theme: 'Birds Represent the Devil',
+    summary: 'In the parable of the sower, the seed is the Word of God, and the birds that snatch it away represent the devil taking the Word from people’s hearts.',
+    connection: 'Explains the Day 5 birds: during the Dark Ages, the devil grew prevalent and stole God’s Word so the light of Day 1 was nowhere to be found.'
+  },
+  'matt-13-19': {
+    ref: 'Matthew 13:19',
+    theme: 'The Evil One Snatches the Word',
+    summary: 'Reinforces that when the message of the kingdom is not understood, the evil one comes and snatches away what was sown.',
+    connection: 'Parallels Luke 8:11–12 in explaining how truth was hidden during the Dark Ages.'
+  },
+  'gen-1-24-28': {
+    ref: 'Genesis 1:24–28',
+    theme: 'Day 6: Animals, Adam & Eve',
+    summary: 'God created every kind of land animal, then created humanity in His own image—male and female, Adam and Eve—to rule over them and fill the earth.',
+    connection: 'Foretells the final era (1798 to the Last Day), culminating in the appearance of the Spirit and the Bride leading all peoples.'
+  },
+  'rom-5-14': {
+    ref: 'Romans 5:14',
+    theme: 'Adam as a Pattern',
+    summary: 'Adam is explicitly described as a pattern or foreshadowing of the One who was to come.',
+    connection: 'Establishes that Adam and Eve on Day 6 are prophetic representations of our Saviors in the last days.'
+  },
+  '1-cor-15-45': {
+    ref: '1 Corinthians 15:45',
+    theme: 'The Last Adam',
+    summary: 'Contrasts the first man Adam with the Last Adam, a life-giving Spirit.',
+    connection: 'Connects the Last Adam directly to the Spirit who appears to give eternal life.'
+  },
+  'rev-22-17': {
+    ref: 'Revelation 22:17',
+    theme: 'The Spirit and the Bride',
+    summary: 'In the final chapter of Scripture, both the Spirit and the Bride call out together, inviting all who thirst to freely receive the water of life.',
+    connection: 'Reveals the reality of Adam and Eve: God the Father and God the Mother appearing on earth in the flesh to lead humanity to salvation.'
+  },
+  'acts-10-11-29': {
+    ref: 'Acts 10:11–16, 24–29',
+    theme: 'Animals Represent Gentiles & All Peoples',
+    summary: 'Through Peter’s vision of all kinds of animals, God revealed that He should not call any person impure—showing that the animals represented Gentiles and all peoples.',
+    connection: 'Decodes the Day 6 animals: just as Adam and Eve ruled the animals, the Spirit and the Bride walk among all peoples and lead them to salvation in person.'
+  },
+  'isa-11-6-9': {
+    ref: 'Isaiah 11:6–9',
+    theme: 'Unity in Zion',
+    summary: 'Depicts diverse creatures dwelling together in complete harmony on God’s holy mountain as the earth is filled with the knowledge of the Lord.',
+    connection: 'Shows people from all nations gathering in unity to Zion, filling the earth with the New Covenant.'
+  },
+  'gen-2-1-3': {
+    ref: 'Genesis 2:1–3',
+    theme: 'Day 7: God’s Rest',
+    summary: 'Having completed creation, God blessed the seventh day and rested—notably with no mention of evening and no mention of morning.',
+    connection: 'The absence of evening and morning signifies a day without end: eternal rest in the Kingdom of Heaven.'
+  },
+  'rev-14-4': {
+    ref: 'Revelation 14:4',
+    theme: 'Following the Lamb',
+    summary: 'Describes the redeemed who follow the Lamb wherever He goes, purchased as firstfruits to God.',
+    connection: 'Calls us to receive and obey God in this final era so we may enter eternal rest and display Their glory forever.'
+  },
+  'angel-1-1798': {
+    category: 'Three Angels Prophecy • Revelation 14:6–7',
+    ref: '1st Angel (A.D. 1798)',
+    theme: 'End of the Dark Ages & Rise of the Protestant Churches',
+    summary: 'Following the end of the 1,260-year Dark Ages in 1798, the first angel’s message marked the widespread establishment of the Protestant churches—proclaiming the eternal gospel, translating the Bible into common languages, and calling people back to worship God.',
+    connection: 'Initiates the Day 6 prophetic era (1798 → Last Day), breaking the spiritual darkness of Day 5 and preparing the world for the restoration of truth.'
+  },
+  'angel-2-1844': {
+    category: 'Three Angels Prophecy • Revelation 14:8',
+    ref: '2nd Angel (A.D. 1844)',
+    theme: 'Fall of Spiritual Babylon & Establishment of the Seventh-day Adventists',
+    summary: 'The second angel declared the fall of spiritual Babylon, leading to the 1844 Advent movement and the establishment of the Seventh-day Adventist Church—calling believers out of false traditions and restoring the seventh-day Sabbath.',
+    connection: 'Marks the second major milestone of Day 6, stepping further out of the Dark Ages to prepare the way for the complete New Covenant truth.'
+  },
+  'angel-3-1948': {
+    category: 'Three Angels Prophecy • Revelation 14:9–12',
+    ref: '3rd Angel (A.D. 1948)',
+    theme: 'Arrival of Second Coming Christ & The Passover of the New Covenant',
+    summary: 'In 1948, Second Coming Christ (Christ Ahnsahnghong) was baptized and began preaching the complete truth of the Passover of the New Covenant—restoring the laws of God and the faith of Jesus in the last days.',
+    connection: 'Completes the Three Angels’ preparation on Day 6, ushering in the reality of Christ appearing again in the flesh and the Spirit and the Bride leading all peoples to salvation.'
+  }
+};
+
+const TIMELINE_DAYS: TimelineDay[] = [
+  {
+    id: 'day-1',
+    dayLabel: 'Day 1',
+    title: 'Light & Darkness',
+    era: 'Adam → Noah',
+    duration: '1,656 Years',
+    svg: `<svg class="w-12 h-12 text-[#f3d27a]" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="24" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5"/><path d="M32 8 A24 24 0 0 0 32 56 Z" fill="currentColor" fill-opacity="0.85"/><line x1="32" y1="4" x2="32" y2="60" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 3"/></svg>`,
+    literal: {
+      summary: 'Darkness covered the deep until God spoke and there was light. God separated the light from the darkness, calling the light day and the darkness night.',
+      refs: ['gen-1-1-5']
+    },
+    reality: {
+      summary: 'The light of life and knowledge of God was first received by Adam and Eve, separating them from the rest of the world. Others rejected the light, sin grew grievous, and the flood destroyed the world.',
+      refs: ['john-1-1-5', '2-cor-4-6', 'john-3-19-21', 'eph-5-6-14', 'gen-6-5-7']
+    }
+  },
+  {
+    id: 'day-2',
+    dayLabel: 'Day 2',
+    title: 'Water Above & Below',
+    era: 'Noah → Abraham',
+    duration: '352 Years',
+    svg: `<svg class="w-12 h-12 text-[#f3d27a]" viewBox="0 0 64 64" fill="none"><path d="M10 18 Q32 10 54 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M14 25 Q32 19 50 25" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.3" stroke-linecap="round"/><line x1="12" y1="34" x2="52" y2="34" stroke="currentColor" stroke-opacity="0.25" stroke-dasharray="3 3"/><path d="M10 46 Q21 40 32 46 T54 46" stroke="currentColor" stroke-opacity="0.7" stroke-width="1.6" stroke-linecap="round"/><path d="M14 53 Q23 48 32 53 T50 53" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.3" stroke-linecap="round"/></svg>`,
+    literal: {
+      summary: 'God made an expanse separating the water below from the water above. Sunlight shines on the water below, lifting it into clouds above.',
+      refs: ['gen-1-6-8']
+    },
+    reality: {
+      summary: 'Waters represent peoples and nations. Those who receive the light rise; those who reject it remain below. Noah’s descendants defied God at the Tower of Babel and were scattered across the earth.',
+      refs: ['rev-17-15', 'gen-11-1-9']
+    }
+  },
+  {
+    id: 'day-3',
+    dayLabel: 'Day 3',
+    title: 'Seas, Land & Trees',
+    era: 'Abraham → Moses',
+    duration: '425 Years',
+    svg: `<svg class="w-12 h-12 text-[#f3d27a]" viewBox="0 0 64 64" fill="none"><path d="M8 46 L26 22 L38 36 L46 26 L56 46 Z" stroke="currentColor" stroke-width="1.5" fill="currentColor" fill-opacity="0.12"/><line x1="6" y1="46" x2="58" y2="46" stroke="currentColor" stroke-opacity="0.6" stroke-width="1.4"/><line x1="14" y1="53" x2="50" y2="53" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.2"/></svg>`,
+    literal: {
+      summary: 'Waters gathered into seas, dry ground appeared, and every kind of tree grew across the land.',
+      refs: ['gen-1-9-13']
+    },
+    reality: {
+      summary: 'These lands and trees foretold tribes, nations, and kingdoms taking root and forming across the earth.',
+      refs: ['ezek-17-19-24', 'luke-23-31']
+    }
+  },
+  {
+    id: 'day-4',
+    dayLabel: 'Day 4',
+    title: 'Greater & Lesser Lights',
+    era: 'Moses → Jesus',
+    duration: '1,571 Years',
+    svg: `<svg class="w-12 h-12 text-[#f3d27a]" viewBox="0 0 64 64" fill="none"><circle cx="24" cy="32" r="12" fill="currentColor" fill-opacity="0.9"/><circle cx="24" cy="32" r="18" stroke="currentColor" stroke-opacity="0.3" stroke-width="1"/><path d="M47 22 A11 11 0 1 0 47 42 A8.5 8.5 0 1 1 47 22 Z" fill="currentColor" fill-opacity="0.5"/><line x1="36" y1="32" x2="42" y2="32" stroke="currentColor" stroke-opacity="0.4" stroke-dasharray="2 2"/></svg>`,
+    literal: {
+      summary: 'God made the sun, moon, and stars for seasons and years—the greater light to rule the day, the lesser light to rule the night.',
+      refs: ['gen-1-14-19']
+    },
+    reality: {
+      summary: 'God established His laws, sacred calendar, feasts, and the Sabbath. The Sun represents Christ’s New Covenant (the true source of light). The Moon represents Moses’s Old Covenant—a dim light with none of its own, only reflecting the sun as a copy and shadow of the reality to come.',
+      refs: ['rev-12-1', 'gal-3-27', 'heb-8-5', 'heb-10-1']
+    }
+  },
+  {
+    id: 'day-5',
+    dayLabel: 'Day 5',
+    title: 'Sea Creatures & Birds',
+    era: 'Jesus → A.D. 1798',
+    duration: 'Apostolic Age + 1,260 Years',
+    svg: `<svg class="w-12 h-12 text-[#f3d27a]" viewBox="0 0 64 64" fill="none"><path d="M14 22 Q22 15 30 22 Q38 15 46 22" stroke="currentColor" stroke-opacity="0.7" stroke-width="1.5" stroke-linecap="round"/><path d="M8 42 Q20 34 32 42 T56 42" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 50 Q22 44 32 50 T52 50" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+    literal: {
+      summary: 'God filled the seas with creatures and the sky with birds.',
+      refs: ['gen-1-20-23']
+    },
+    reality: {
+      summary: 'The beast from the sea represents the Roman Catholic Church—the prophesied Antichrist—which led people astray and altered God’s laws for 1,260 years during the Dark Ages. Like birds eating seed, the devil grew prevalent and stole the Word of God. In the Dark Ages, the light God gave on Day 1 was nowhere to be found.',
+      refs: ['dan-7-3-25', 'rev-13-1-7', 'luke-8-11-12', 'matt-13-19']
+    }
+  },
+  {
+    id: 'day-6',
+    dayLabel: 'Day 6',
+    title: 'Animals, Adam & Eve',
+    era: 'A.D. 1798 → Last Day',
+    duration: 'Three Angels: 1798 • 1844 • 1948',
+    svg: `<svg class="w-12 h-12 text-[#f3d27a]" viewBox="0 0 64 64" fill="none"><line x1="24" y1="12" x2="24" y2="52" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><line x1="40" y1="12" x2="40" y2="52" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="32" cy="32" r="24" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.2"/><line x1="12" y1="52" x2="52" y2="52" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.4"/></svg>`,
+    literal: {
+      summary: 'God made every kind of animal across the earth, then created man in His own image—male and female, Adam and Eve—to rule over them and fill the earth.',
+      refs: ['gen-1-24-28']
+    },
+    reality: {
+      summary: 'Three angels (1798, 1844, 1948) prepared the way for Christ’s return and God appearing again in the flesh upon the earth. Adam and Eve foretold the Spirit and the Bride—God the Father and God the Mother. The animals represent Gentiles and all peoples, whom They walk among and lead to salvation in person. People gather in unity to Zion, filling the earth with the New Covenant.',
+      refs: ['rom-5-14', '1-cor-15-45', 'rev-22-17', 'acts-10-11-29', 'isa-11-6-9']
+    },
+    milestones: [
+      { id: 'angel-1-1798', year: '1798', label: '1st Angel', shortDesc: 'Protestant Churches' },
+      { id: 'angel-2-1844', year: '1844', label: '2nd Angel', shortDesc: 'Seventh-day Adventists' },
+      { id: 'angel-3-1948', year: '1948', label: '3rd Angel', shortDesc: 'Second Coming Christ & New Covenant Passover' }
+    ]
+  },
+  {
+    id: 'day-7',
+    dayLabel: 'Day 7',
+    title: "God's Eternal Rest",
+    era: 'Eternal Kingdom',
+    duration: 'Everlasting (No Evening, No Morning)',
+    svg: `<svg class="w-12 h-12 text-[#f3d27a]" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="22" stroke="currentColor" stroke-width="1.8"/><circle cx="32" cy="32" r="14" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.2"/><circle cx="32" cy="32" r="5" fill="currentColor"/></svg>`,
+    literal: {
+      summary: 'On day seven, God rested—with no mention of evening and no mention of morning.',
+      refs: ['gen-2-1-3']
+    },
+    reality: {
+      summary: 'This promises eternal rest in Heavenly Canaan. Receive and obey God, and display Their glory forever.',
+      refs: ['hebrews-4-1-11', 'rev-14-4']
+    }
+  }
+];
 ---
 
-<Layout>
-	<Welcome />
-</Layout>
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>6-Day Creation: The 6,000-Year Prophecy</title>
+
+  <!-- Open Graph / Social Sharing Metadata -->
+  <meta name="description" content="Explore the 6-day creation of Genesis as God's 6,000-year prophetic blueprint of salvation, from Adam to Eternal Rest." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="6-Day Creation: The 6,000-Year Prophecy" />
+  <meta property="og:description" content="An interactive timeline comparing literal creation with its 6,000-year prophetic reality." />
+
+  <!-- Google Fonts: Cinzel & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body class="bg-[#060814] text-[#e6e8f2] antialiased selection:bg-[#d4a843]/30 selection:text-[#f3d27a] overflow-x-hidden">
+
+  <!-- Background Animated Starfield Canvas -->
+  <canvas id="cosmic-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- Sticky Navigation & Progress Bar -->
+  <header class="fixed top-0 left-0 right-0 z-40 bg-[#060814]/80 backdrop-blur-xl border-b border-[#d4a843]/20">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="#prologue" class="flex items-center gap-2.5 shrink-0 group">
+        <span class="w-2.5 h-2.5 rounded-full bg-[#f3d27a] shadow-[0_0_12px_#f3d27a] group-hover:scale-125 transition-transform"></span>
+        <span class="font-display text-sm sm:text-base font-semibold tracking-wide text-[#f3d27a]">6-DAY PROPHECY</span>
+      </a>
+
+      <nav aria-label="Timeline Navigation" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2">
+        <a href="#prologue" data-nav="prologue" class="nav-link px-3 py-1.5 rounded-full text-xs font-medium text-slate-300 border border-transparent hover:text-[#f3d27a] transition-all whitespace-nowrap">Prologue</a>
+        {TIMELINE_DAYS.map((day) => (
+          <a href={`#${day.id}`} data-nav={day.id} class="nav-link px-3 py-1.5 rounded-full text-xs font-medium text-slate-300 border border-transparent hover:text-[#f3d27a] transition-all whitespace-nowrap">
+            {day.dayLabel}
+          </a>
+        ))}
+      </nav>
+    </div>
+
+    <div class="w-full h-[3px] bg-white/5 relative">
+      <div id="timeline-progress" class="h-full w-0 bg-gradient-to-r from-[#d4a843] via-[#f3d27a] to-amber-200 shadow-[0_0_12px_#f3d27a] transition-[width] duration-150"></div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10 pt-24 pb-24">
+
+    <!-- PROLOGUE HERO -->
+    <section id="prologue" class="relative min-h-[82vh] flex items-center justify-center px-4 sm:px-6 py-16 radial-gold">
+      <div class="max-w-4xl mx-auto text-center">
+        <div class="flex justify-center mb-8">
+          <svg class="w-24 h-24 sm:w-28 sm:h-28 text-[#f3d27a] opacity-90" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+            <circle cx="60" cy="60" r="54" stroke="currentColor" stroke-opacity="0.2" stroke-width="1"/>
+            <circle cx="60" cy="60" r="42" stroke="currentColor" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="4 4"/>
+            <circle cx="60" cy="60" r="30" stroke="currentColor" stroke-opacity="0.55" stroke-width="1"/>
+            <circle cx="60" cy="60" r="18" stroke="currentColor" stroke-opacity="0.75" stroke-width="1.2"/>
+            <circle cx="60" cy="60" r="6" fill="currentColor"/>
+            <line x1="60" y1="2" x2="60" y2="118" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/>
+            <line x1="2" y1="60" x2="118" y2="60" stroke="currentColor" stroke-opacity="0.22" stroke-width="1"/>
+          </svg>
+        </div>
+
+        <p class="text-xs sm:text-sm uppercase tracking-[0.28em] text-[#d4a843] font-medium mb-4">
+          The 6,000-Year Blueprint of Salvation
+        </p>
+
+        <h1 class="font-display-tight text-4xl sm:text-5xl md:text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-b from-amber-100 via-[#f3d27a] to-[#d4a843] mb-6">
+          6-Day Creation:<br />The 6,000-Year Prophecy
+        </h1>
+
+        <p class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-[650px] mx-auto mb-8">
+          The Bible is written from God's perspective. In six days of creation, God drafted His 6,000-year blueprint of salvation—declaring the end from the beginning, revealing our Saviors in the last days, and leading us into eternal rest.
+        </p>
+
+        <!-- Prologue Scripture Pills -->
+        <div class="flex flex-wrap items-center justify-center gap-2.5 mb-12">
+          {['isaiah-46-10', 'john-5-39', 'hebrews-4-1-11'].map((id) => (
+            <button type="button" data-scripture-id={id} class="px-3.5 py-2 rounded-full text-xs font-medium bg-[#d4a843]/10 text-[#f3d27a] border border-[#d4a843]/30 hover:bg-[#d4a843]/20 hover:border-[#f3d27a] transition-all cursor-pointer">
+              {SCRIPTURE_NOTES[id].ref}
+            </button>
+          ))}
+        </div>
+
+        <!-- View Mode Toggle -->
+        <div class="inline-flex items-center p-1 rounded-full glass-card-subtle border border-[#d4a843]/25 mb-8">
+          <button type="button" data-mode="both" class="mode-btn px-4 py-2 rounded-full text-xs font-medium transition-all bg-[#d4a843]/25 text-[#f3d27a] cursor-pointer">
+            Side-by-Side
+          </button>
+          <button type="button" data-mode="literal" class="mode-btn px-4 py-2 rounded-full text-xs font-medium transition-all text-slate-300 hover:text-white cursor-pointer">
+            Literal Only
+          </button>
+          <button type="button" data-mode="reality" class="mode-btn px-4 py-2 rounded-full text-xs font-medium transition-all text-slate-300 hover:text-white cursor-pointer">
+            Prophetic Reality
+          </button>
+        </div>
+
+        <div class="mt-4">
+          <a href="#day-1" class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-[#d4a843]/80 hover:text-[#f3d27a] transition-colors">
+            <span>Begin Timeline</span>
+            <svg class="w-4 h-4 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATICALLY RENDERED TIMELINE DAYS 1–7 -->
+    <div id="timeline-container" class="max-w-5xl mx-auto px-4 sm:px-6 space-y-16 sm:space-y-24 relative">
+      <div class="hidden md:block absolute left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-[#d4a843]/30 to-transparent -translate-x-1/2 pointer-events-none"></div>
+
+      {TIMELINE_DAYS.map((day) => (
+        <section id={day.id} class="reveal-section scroll-mt-24 relative">
+          <div class="glass-card rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+            <div class="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-[#d4a843]/10 blur-3xl pointer-events-none"></div>
+
+            <!-- Section Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-8 border-b border-white/10">
+              <div class="flex items-center gap-4">
+                <div class="p-3 rounded-2xl bg-[#060814]/80 border border-[#d4a843]/25 shrink-0" set:html={day.svg} />
+                <div>
+                  <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <span class="text-xs uppercase tracking-[0.22em] text-[#d4a843] font-semibold">{day.dayLabel}</span>
+                    <span class="text-slate-600">•</span>
+                    <span class="text-xs font-medium text-amber-200/90">{day.era}</span>
+                  </div>
+                  <h2 class="font-display-tight text-2xl sm:text-3xl font-bold text-white">{day.title}</h2>
+                </div>
+              </div>
+
+              {day.milestones ? (
+                <div class="self-start sm:self-center flex flex-wrap items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#d4a843]/10 border border-[#d4a843]/30 text-xs font-medium text-[#f3d27a]">
+                  <span class="text-[#d4a843]/80 mr-1">Three Angels:</span>
+                  {day.milestones.map((m, idx) => (
+                    <>
+                      <button type="button" data-scripture-id={m.id} class="px-2 py-0.5 rounded-full bg-[#d4a843]/15 hover:bg-[#d4a843]/35 text-amber-100 border border-[#d4a843]/30 hover:border-[#f3d27a] transition-all cursor-pointer">
+                        {m.year}
+                      </button>
+                      {idx < day.milestones!.length - 1 && <span class="text-[#d4a843]/40">•</span>}
+                    </>
+                  ))}
+                </div>
+              ) : (
+                <div class="self-start sm:self-center px-4 py-1.5 rounded-full bg-[#d4a843]/10 border border-[#d4a843]/30 text-xs font-medium text-[#f3d27a] whitespace-nowrap">
+                  {day.duration}
+                </div>
+              )}
+            </div>
+
+            <!-- Literal vs. Reality Grid -->
+            <div class="day-grid grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+              <!-- Literal Column -->
+              <div class="literal-col p-6 rounded-2xl bg-[#060814]/65 border border-white/10 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center gap-2 mb-3">
+                    <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                    <h3 class="text-xs uppercase tracking-[0.2em] text-slate-300 font-semibold">Literal Creation</h3>
+                  </div>
+                  <p class="text-sm sm:text-base text-slate-200 leading-relaxed mb-6">{day.literal.summary}</p>
+                </div>
+                <div class="flex flex-wrap gap-2 pt-4 border-t border-white/10">
+                  {day.literal.refs.map((id) => (
+                    <button type="button" data-scripture-id={id} class="px-3 py-1.5 rounded-full text-xs font-medium bg-white/5 text-slate-200 border border-white/15 hover:border-[#f3d27a] hover:text-[#f3d27a] hover:bg-[#d4a843]/10 transition-all cursor-pointer">
+                      {SCRIPTURE_NOTES[id].ref}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <!-- Reality Column -->
+              <div class="reality-col p-6 rounded-2xl bg-gradient-to-br from-[#d4a843]/10 via-[#0b0f24]/80 to-[#060814]/80 border border-[#d4a843]/30 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center gap-2 mb-3">
+                    <span class="w-2 h-2 rounded-full bg-[#f3d27a] shadow-[0_0_8px_#f3d27a]"></span>
+                    <h3 class="text-xs uppercase tracking-[0.2em] text-[#f3d27a] font-semibold">Prophetic Reality</h3>
+                  </div>
+                  <p class="text-sm sm:text-base text-amber-50/95 leading-relaxed mb-6">{day.reality.summary}</p>
+
+                  {day.milestones && (
+                    <div class="mb-6 pt-4 border-t border-[#d4a843]/20">
+                      <div class="flex items-center justify-between mb-3">
+                        <span class="text-[11px] uppercase tracking-[0.18em] text-[#d4a843] font-semibold">Three Angels Milestones</span>
+                        <span class="text-[11px] text-slate-400">Click to explore</span>
+                      </div>
+                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        {day.milestones.map((m) => (
+                          <button type="button" data-scripture-id={m.id} class="text-left p-3 rounded-xl bg-[#060814]/75 border border-[#d4a843]/25 hover:border-[#f3d27a] hover:bg-[#d4a843]/15 transition-all group cursor-pointer">
+                            <div class="flex items-center justify-between mb-1">
+                              <span class="text-xs font-semibold text-[#f3d27a]">{m.year}</span>
+                              <span class="text-[10px] uppercase tracking-wider text-[#d4a843]/80">{m.label}</span>
+                            </div>
+                            <p class="text-xs text-slate-300 group-hover:text-white leading-snug">{m.shortDesc}</p>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div class="flex flex-wrap gap-2 pt-4 border-t border-[#d4a843]/20">
+                  {day.reality.refs.map((id) => (
+                    <button type="button" data-scripture-id={id} class="px-3 py-1.5 rounded-full text-xs font-medium bg-[#d4a843]/10 text-[#f3d27a] border border-[#d4a843]/30 hover:bg-[#d4a843]/25 hover:border-[#f3d27a] transition-all cursor-pointer">
+                      {SCRIPTURE_NOTES[id].ref}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      ))}
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="relative z-10 border-t border-[#d4a843]/15 bg-[#0b0f24]/70 backdrop-blur-md py-12 px-4 text-center">
+    <div class="max-w-3xl mx-auto">
+      <p class="font-display text-[#f3d27a] text-lg mb-2">6-Day Creation: The 6,000-Year Prophecy</p>
+      <p class="text-xs sm:text-sm text-slate-400">
+        Click any scripture reference pill or Three Angels milestone throughout the timeline to open its study note.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Interactive Scripture Notes Drawer -->
+  <div id="scripture-backdrop" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300"></div>
+
+  <aside id="scripture-drawer" aria-hidden="true" class="fixed top-0 right-0 bottom-0 w-full max-w-md bg-[#0b0f24]/95 backdrop-blur-2xl border-l border-[#d4a843]/30 z-50 transform translate-x-full transition-transform duration-300 flex flex-col shadow-2xl">
+    <div class="p-6 border-b border-[#d4a843]/20 flex items-center justify-between">
+      <div>
+        <p id="drawer-category" class="text-[11px] uppercase tracking-[0.22em] text-[#d4a843] font-semibold">Scripture Study Note</p>
+        <h2 id="drawer-ref" class="font-display text-2xl text-[#f3d27a] mt-1">Reference</h2>
+      </div>
+      <button type="button" data-close-drawer aria-label="Close scripture note" class="p-2.5 rounded-full bg-white/5 hover:bg-[#d4a843]/20 text-slate-300 hover:text-[#f3d27a] transition-colors cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="p-6 overflow-y-auto flex-1 space-y-6">
+      <div class="p-4 rounded-xl bg-[#d4a843]/10 border border-[#d4a843]/25">
+        <p class="text-xs uppercase tracking-widest text-[#d4a843] mb-1.5 font-medium">Prophetic Theme</p>
+        <p id="drawer-theme" class="text-sm font-medium text-amber-100"></p>
+      </div>
+      <div>
+        <p class="text-xs uppercase tracking-widest text-slate-400 mb-2 font-medium">Key Insight</p>
+        <p id="drawer-summary" class="text-base text-slate-200 leading-relaxed"></p>
+      </div>
+      <div class="pt-4 border-t border-white/10">
+        <p class="text-xs uppercase tracking-widest text-slate-400 mb-2 font-medium">Connection to the 6-Day Blueprint</p>
+        <p id="drawer-connection" class="text-sm text-slate-300 leading-relaxed"></p>
+      </div>
+    </div>
+
+    <div class="p-4 border-t border-white/10 bg-[#060814]/60">
+      <button type="button" data-close-drawer class="w-full py-3 rounded-xl bg-[#d4a843]/20 hover:bg-[#d4a843]/30 border border-[#d4a843]/40 text-[#f3d27a] text-sm font-medium transition-colors cursor-pointer">
+        Return to Timeline
+      </button>
+    </div>
+  </aside>
+
+  <!-- Pass Scripture Data Safely to Client Script -->
+  <script id="scripture-data" type="application/json" set:html={JSON.stringify(SCRIPTURE_NOTES)} />
+
+  <style is:global>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-display {
+      font-family: 'Cinzel', serif;
+    }
+    .font-display-tight {
+      font-family: 'Cinzel', serif;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(16, 21, 48, 0.72), rgba(8, 11, 26, 0.84));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(212, 168, 67, 0.22);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .glass-card-subtle {
+      background: rgba(11, 15, 36, 0.62);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .radial-gold {
+      background: radial-gradient(circle at 50% 0%, rgba(212, 168, 67, 0.16) 0%, rgba(6, 8, 20, 0) 68%);
+    }
+    .nav-link.active {
+      color: #f3d27a;
+      background: rgba(212, 168, 67, 0.16);
+      border-color: rgba(243, 210, 122, 0.45);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .reveal-section {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.7s ease-out, transform 0.7s ease-out;
+    }
+    .reveal-section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+
+  <script>
+    const dataEl = document.getElementById('scripture-data');
+    const SCRIPTURE_NOTES = dataEl ? JSON.parse(dataEl.textContent || '{}') : {};
+
+    const backdrop = document.getElementById('scripture-backdrop');
+    const drawer = document.getElementById('scripture-drawer');
+
+    function openScripture(id: string) {
+      const note = SCRIPTURE_NOTES[id];
+      if (!note || !backdrop || !drawer) return;
+
+      const catEl = document.getElementById('drawer-category');
+      const refEl = document.getElementById('drawer-ref');
+      const themeEl = document.getElementById('drawer-theme');
+      const sumEl = document.getElementById('drawer-summary');
+      const connEl = document.getElementById('drawer-connection');
+
+      if (catEl) catEl.textContent = note.category || 'Scripture Study Note';
+      if (refEl) refEl.textContent = note.ref;
+      if (themeEl) themeEl.textContent = note.theme;
+      if (sumEl) sumEl.textContent = note.summary;
+      if (connEl) connEl.textContent = note.connection;
+
+      backdrop.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        drawer.classList.remove('translate-x-full');
+        drawer.setAttribute('aria-hidden', 'false');
+      });
+    }
+
+    function closeScripture() {
+      if (!backdrop || !drawer) return;
+      backdrop.classList.add('opacity-0');
+      drawer.classList.add('translate-x-full');
+      drawer.setAttribute('aria-hidden', 'true');
+      setTimeout(() => backdrop.classList.add('hidden'), 300);
+    }
+
+    function setViewMode(mode: string) {
+      document.querySelectorAll<HTMLButtonElement>('.mode-btn').forEach((btn) => {
+        const isActive = btn.dataset.mode === mode;
+        btn.classList.toggle('bg-[#d4a843]/25', isActive);
+        btn.classList.toggle('text-[#f3d27a]', isActive);
+        btn.classList.toggle('text-slate-300', !isActive);
+      });
+
+      document.querySelectorAll('.day-grid').forEach((grid) => {
+        const literalCol = grid.querySelector('.literal-col');
+        const realityCol = grid.querySelector('.reality-col');
+        if (!literalCol || !realityCol) return;
+
+        if (mode === 'both') {
+          grid.classList.add('md:grid-cols-2');
+          literalCol.classList.remove('hidden');
+          realityCol.classList.remove('hidden');
+        } else if (mode === 'literal') {
+          grid.classList.remove('md:grid-cols-2');
+          literalCol.classList.remove('hidden');
+          realityCol.classList.add('hidden');
+        } else if (mode === 'reality') {
+          grid.classList.remove('md:grid-cols-2');
+          literalCol.classList.add('hidden');
+          realityCol.classList.remove('hidden');
+        }
+      });
+    }
+
+    // Event Delegation for Scripture Buttons, Close Buttons, and Mode Toggle
+    document.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement;
+      const scriptureBtn = target.closest<HTMLElement>('[data-scripture-id]');
+      if (scriptureBtn?.dataset.scriptureId) {
+        openScripture(scriptureBtn.dataset.scriptureId);
+        return;
+      }
+
+      if (target.closest('[data-close-drawer]') || target === backdrop) {
+        closeScripture();
+        return;
+      }
+
+      const modeBtn = target.closest<HTMLElement>('[data-mode]');
+      if (modeBtn?.dataset.mode) {
+        setViewMode(modeBtn.dataset.mode);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeScripture();
+    });
+
+    // Scroll Progress & Active Section Observer
+    const progressBar = document.getElementById('timeline-progress');
+    window.addEventListener('scroll', () => {
+      if (!progressBar) return;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
+      progressBar.style.width = `${Math.min(100, Math.max(0, progress))}%`;
+    }, { passive: true });
+
+    const navLinks = document.querySelectorAll<HTMLAnchorElement>('.nav-link');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          const id = entry.target.getAttribute('id');
+          navLinks.forEach((link) => {
+            link.classList.toggle('active', link.dataset.nav === id);
+          });
+        }
+      });
+    }, { rootMargin: '-25% 0px -55% 0px', threshold: 0.05 });
+
+    document.querySelectorAll('section[id]').forEach((sec) => observer.observe(sec));
+
+    // Cosmic Starfield Canvas
+    const canvas = document.getElementById('cosmic-canvas') as HTMLCanvasElement | null;
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      let stars: { x: number; y: number; r: number; alpha: number; speed: number; gold: boolean }[] = [];
+      let width = 0;
+      let height = 0;
+
+      const resize = () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        const count = Math.min(140, Math.floor((width * height) / 11000));
+        stars = Array.from({ length: count }, () => ({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 1.4 + 0.3,
+          alpha: Math.random() * 0.7 + 0.2,
+          speed: Math.random() * 0.15 + 0.03,
+          gold: Math.random() > 0.65
+        }));
+      };
+
+      const animate = () => {
+        if (!ctx) return;
+        ctx.clearRect(0, 0, width, height);
+        for (const s of stars) {
+          s.y -= s.speed;
+          if (s.y < -2) {
+            s.y = height + 2;
+            s.x = Math.random() * width;
+          }
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = s.gold
+            ? `rgba(243, 210, 122, ${s.alpha})`
+            : `rgba(220, 230, 255, ${s.alpha * 0.7})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(animate);
+      };
+
+      window.addEventListener('resize', resize);
+      resize();
+      animate();
+    }
+  </script>
+</body>
+</html>
